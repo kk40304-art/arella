@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ariella's Chinese Vocabulary Game</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:Arial,'Noto Sans TC',sans-serif;background:#fff8e8;color:#222;min-height:100vh;background-image:linear-gradient(rgba(255,248,232,.88),rgba(255,248,232,.88)),url('https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&w=1600&q=80');background-size:cover;background-position:center;background-attachment:fixed}.screen{display:none;min-height:100vh;padding:28px;align-items:center;justify-content:center}.active{display:flex}.card{width:min(920px,95vw);background:rgba(255,255,255,.94);border-radius:28px;padding:32px;box-shadow:0 10px 30px rgba(0,0,0,.18);text-align:center}.title{font-size:42px;font-weight:800;margin:8px 0}.subtitle{font-size:20px;margin:10px 0 24px}.btn{border:0;border-radius:18px;padding:14px 24px;margin:8px;background:#ffb347;color:#222;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 4px 0 #d9891f}.btn:hover{transform:translateY(-1px)}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #d9891f}.progress{font-size:18px;font-weight:700;margin-bottom:12px}.questionBox{background:#fff3c9;border:3px solid #ffd36a;border-radius:24px;padding:24px;margin:18px auto;min-height:160px;display:flex;flex-direction:column;justify-content:center;align-items:center}.hanzi{font-size:56px;font-weight:800;line-height:1.1}.pinyin{font-size:24px;color:#555;margin-top:8px}.meaning{font-size:34px;font-weight:800}.options{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:18px}.option{padding:18px;border:3px solid #ddd;border-radius:18px;background:white;font-size:24px;font-weight:700;cursor:pointer;min-height:82px}.option .small{font-size:16px;color:#555;margin-top:4px}.correct{border-color:#27ae60!important;background:#dbf7e6!important}.wrong{border-color:#e74c3c!important;background:#ffe0dc!important}.feedback{font-size:22px;font-weight:800;min-height:34px;margin:16px}.hidden{display:none}.scoreBig{font-size:58px;font-weight:900;color:#f08b18}.pill{display:inline-block;background:#fff0ba;border-radius:999px;padding:8px 16px;margin:5px;font-weight:700}.modeBtns{display:flex;flex-wrap:wrap;justify-content:center}.wordList{max-height:300px;overflow:auto;text-align:left;background:#fff;border-radius:18px;padding:16px;margin-top:16px}.wordItem{padding:6px 8px;border-bottom:1px solid #eee}.ruby{display:inline-flex;flex-direction:column;align-items:center;margin:0 3px}.ruby span:first-child{font-size:.45em;color:#555;font-weight:500}.ruby span:last-child{font-size:1em}@media(max-width:650px){.title{font-size:30px}.hanzi{font-size:42px}.options{grid-template-columns:1fr}.card{padding:20px}.meaning{font-size:26px}}
+</style>
+</head>
+<body>
+<section id="home" class="screen active"><div class="card"><div class="title">Welcome, Ariella! 🌟</div><div class="subtitle">Mixed vocabulary challenge from Book 1A.</div><button class="btn" onclick="startGame('mixed')">Start Mixed Game</button><p class="pill">Total words: <span id="totalWords"></span></p><p class="pill">Chinese → English and English → Chinese mixed together</p><p class="pill">Score appears after finishing</p></div></section>
+<section id="game" class="screen"><div class="card"><div class="progress" id="progress"></div><div class="questionBox" id="questionBox"></div><div class="options" id="options"></div><div class="feedback" id="feedback"></div><button id="nextBtn" class="btn hidden" onclick="nextQuestion()">Next</button></div></section>
+<section id="result" class="screen"><div class="card"><div class="title">Great job, Ariella! 🎉</div><div>Your score:</div><div class="scoreBig" id="finalScore"></div><div id="finalMsg" class="subtitle"></div><button class="btn" onclick="showHome()">Play Again</button><button class="btn" onclick="toggleWords()">Show Word List</button><div id="wordList" class="wordList hidden"></div></div></section>
+<script>
+const words = [
+ {zh:'八', py:'bā', en:'eight'}, {zh:'爸爸', py:'bàba', en:'dad'}, {zh:'班', py:'bān', en:'class'},
+ {zh:'吃', py:'chī', en:'to eat'}, {zh:'蛋糕', py:'dàngāo', en:'cake'}, {zh:'到', py:'dào', en:'to / until'},
+ {zh:'的', py:'de', en:'possessive particle'}, {zh:'弟弟', py:'dìdi', en:'younger brother'}, {zh:'冬天', py:'dōngtiān', en:'winter'},
+ {zh:'二十八', py:'èrshíbā', en:'twenty-eight'}, {zh:'個', py:'gè', en:'measure word'}, {zh:'哥哥', py:'gēge', en:'older brother'},
+ {zh:'果汁', py:'guǒzhī', en:'juice'}, {zh:'還要', py:'hái yào', en:'also want / want more'}, {zh:'還有', py:'hái yǒu', en:'also have / there is also'},
+ {zh:'和', py:'hé', en:'and / with'}, {zh:'好', py:'hǎo', en:'good'}, {zh:'號', py:'hào', en:'date / number'},
+ {zh:'喝', py:'hē', en:'to drink'}, {zh:'很', py:'hěn', en:'very'}, {zh:'幾', py:'jǐ', en:'how many'},
+ {zh:'家', py:'jiā', en:'family / home'}, {zh:'叫', py:'jiào', en:'to be called / to call'}, {zh:'姐姐', py:'jiějie', en:'older sister'},
+ {zh:'今天', py:'jīntiān', en:'today'}, {zh:'九', py:'jiǔ', en:'nine'}, {zh:'覺得', py:'juéde', en:'to think / to feel'},
+ {zh:'可是', py:'kěshì', en:'but'}, {zh:'快', py:'kuài', en:'soon / almost'}, {zh:'蘋果', py:'píngguǒ', en:'apple'},
+ {zh:'來', py:'lái', en:'to come'}, {zh:'老師', py:'lǎoshī', en:'teacher'}, {zh:'冷', py:'lěng', en:'cold'},
+ {zh:'禮物', py:'lǐwù', en:'gift'}, {zh:'兩', py:'liǎng', en:'two'}, {zh:'六', py:'liù', en:'six'},
+ {zh:'媽媽', py:'māma', en:'mom'}, {zh:'漫畫', py:'mànhuà', en:'comic'}, {zh:'妹妹', py:'mèimei', en:'younger sister'},
+ {zh:'麵包', py:'miànbāo', en:'bread'}, {zh:'名字', py:'míngzi', en:'name'}, {zh:'男生', py:'nánshēng', en:'boy / male student'},
+ {zh:'呢', py:'ne', en:'question particle'}, {zh:'你好', py:'nǐ hǎo', en:'hello'}, {zh:'你們', py:'nǐmen', en:'you plural'},
+ {zh:'牛奶', py:'niúnǎi', en:'milk'}, {zh:'女生', py:'nǚshēng', en:'girl / female student'}, {zh:'七', py:'qī', en:'seven'},
+ {zh:'熱', py:'rè', en:'hot'}, {zh:'人', py:'rén', en:'person'}, {zh:'三', py:'sān', en:'three'},
+ {zh:'三十', py:'sānshí', en:'thirty'}, {zh:'什麼', py:'shénme', en:'what'}, {zh:'生日', py:'shēngrì', en:'birthday'},
+ {zh:'十', py:'shí', en:'ten'}, {zh:'是', py:'shì', en:'to be'}, {zh:'十一', py:'shíyī', en:'eleven'},
+ {zh:'書', py:'shū', en:'book'}, {zh:'水果', py:'shuǐguǒ', en:'fruit'}, {zh:'四', py:'sì', en:'four'},
+ {zh:'他', py:'tā', en:'he / him'}, {zh:'她', py:'tā', en:'she / her'}, {zh:'太……了', py:'tài...le', en:'too...'},
+ {zh:'同學', py:'tóngxué', en:'classmate'}, {zh:'玩具', py:'wánjù', en:'toy'}, {zh:'晚飯', py:'wǎnfàn', en:'dinner'},
+ {zh:'我', py:'wǒ', en:'I / me'}, {zh:'我們', py:'wǒmen', en:'we / us'}, {zh:'五', py:'wǔ', en:'five'},
+ {zh:'午飯', py:'wǔfàn', en:'lunch'}, {zh:'喜歡', py:'xǐhuān', en:'to like'}, {zh:'夏天', py:'xiàtiān', en:'summer'},
+ {zh:'香蕉', py:'xiāngjiāo', en:'banana'}, {zh:'也', py:'yě', en:'also'}, {zh:'有', py:'yǒu', en:'to have / there is'},
+ {zh:'有一點', py:'yǒu yì diǎn', en:'a little'}, {zh:'月', py:'yuè', en:'month'}, {zh:'早飯', py:'zǎofàn', en:'breakfast'}
+];
+let mode='mixed', deck=[], index=0, score=0, locked=false;
+document.getElementById('totalWords').textContent = words.length;
+function shuffle(a){return [...a].sort(()=>Math.random()-0.5)}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function showHome(){show('home')}
+function startGame(m){mode=m;deck=shuffle(words);index=0;score=0;locked=false;show('game');renderQuestion()}
+function ruby(w){return `<div class="hanzi">${w.zh}</div><div class="pinyin">${w.py}</div>`}
+function renderQuestion(){locked=false;document.getElementById('nextBtn').classList.add('hidden');document.getElementById('feedback').textContent='';let w=deck[index];let qMode=mode==='mixed'?(Math.random()<0.5?'zhToEn':'enToZh'):mode;document.getElementById('progress').textContent=`Question ${index+1} / ${deck.length}`;let box=document.getElementById('questionBox');box.innerHTML=qMode==='zhToEn'?ruby(w):`<div class="meaning">${w.en}</div>`;let pool=shuffle(words.filter(x=>x!==w)).slice(0,3);let opts=shuffle([w,...pool]);let options=document.getElementById('options');options.innerHTML='';opts.forEach(o=>{let b=document.createElement('button');b.className='option';b.innerHTML=qMode==='zhToEn'?`${o.en}`:`${o.zh}<div class="small">${o.py}</div>`;b.onclick=()=>checkAnswer(b,o,w,qMode);options.appendChild(b)})}
+function checkAnswer(btn,o,w,qMode){if(locked)return;locked=true;let buttons=document.querySelectorAll('.option');if(o===w){btn.classList.add('correct');score++;document.getElementById('feedback').textContent='Correct! ✅'}else{btn.classList.add('wrong');buttons.forEach(b=>{let txt=b.textContent;if(qMode==='zhToEn'&&txt.trim()===w.en) b.classList.add('correct'); if(qMode==='enToZh'&&txt.includes(w.zh)) b.classList.add('correct')});document.getElementById('feedback').innerHTML=`Not quite. Correct answer: <b>${w.zh}</b> (${w.py}) = ${w.en}`}
+document.getElementById('nextBtn').classList.remove('hidden')}
+function nextQuestion(){index++; if(index>=deck.length) finishGame(); else renderQuestion()}
+function finishGame(){show('result');let percent=Math.round(score/deck.length*100);document.getElementById('finalScore').textContent=percent+'%';document.getElementById('finalMsg').textContent=percent>=90?'Amazing!':percent>=75?'Very good!':percent>=60?'Good practice!':'Keep practicing — you will get better!'}
+function toggleWords(){let list=document.getElementById('wordList');list.classList.toggle('hidden');list.innerHTML=words.map((w,i)=>`<div class="wordItem">${i+1}. <b>${w.zh}</b> (${w.py}) — ${w.en}</div>`).join('')}
+</script>
+</body>
+</html>
